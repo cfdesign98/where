@@ -1,0 +1,32 @@
+body, html {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  background-color: #222;
+  box-sizing: border-box;
+  border:0;
+}
+
+#container{
+  width:1400px;
+}
+
+#canvas-container {
+  float: left;
+  width: 700px;
+}
+
+#map-container {
+  float: right;
+  padding-top:8px;
+  width: 700px;
+}
+
+#map {
+  width: 683px;
+  height: 683px;
+  filter: grayscale(100%) contrast(120%);
+}
