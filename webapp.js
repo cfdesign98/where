@@ -28,9 +28,11 @@ const zones = [
 	{
 		name: 'Parque de Santo António',
 		seed: [40.63765, -8.65535],
-		// A button shown under the grid while this zone is selected
+		// A red message and a barely visible link shown under the grid while this zone is selected
 		button: {
-			label: '🎄Presente de Natal🎄',
+			title: 'Parabéns.',
+			message: 'Voltem à vossa base para receberem a última peça.',
+			label: 'Presente de Natal',
 			url: 'https://push.fm/fl/55vvt6ko',
 		},
 		// A picture instead of a woven pattern: 9 columns x 12 rows, '#' = red (a paper clip)
@@ -156,26 +158,29 @@ function loadCoordinates(gps) {
 	updateZoneButton(zone && zone.button);
 }
 
-// Shows a rounded red link-button under the grid, or hides it when `button` is falsy
+// Shows a red message and an almost invisible link under the grid,
+// or hides them when `button` is falsy
 function updateZoneButton(button) {
-	let el = document.getElementById('zone-button');
+	let box = document.getElementById('zone-egg');
 	if (!button) {
-		if (el) el.style.display = 'none';
+		if (box) box.style.display = 'none';
 
 		return;
 	}
 
-	if (!el) {
-		el = document.createElement('a');
-		el.id = 'zone-button';
-		el.target = '_blank';
-		el.rel = 'noopener noreferrer';
-		document.getElementById('canvas-container').appendChild(el);
+	if (!box) {
+		box = document.createElement('div');
+		box.id = 'zone-egg';
+		box.innerHTML = '<p id="zone-title"></p><p id="zone-message"></p><a id="zone-button" target="_blank" rel="noopener noreferrer"></a>';
+		document.getElementById('canvas-container').appendChild(box);
 	}
 
-	el.textContent = button.label;
-	el.href = button.url;
-	el.style.display = 'inline-block';
+	document.getElementById('zone-title').textContent = button.title || '';
+	document.getElementById('zone-message').textContent = button.message || '';
+	const link = document.getElementById('zone-button');
+	link.textContent = button.label;
+	link.href = button.url;
+	box.style.display = 'flex';
 }
 
 function latitude2Thread(l) {

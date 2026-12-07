@@ -20,25 +20,41 @@ body, html {
   position: relative;
 }
 
-/* Rounded red button shown under the grid (see zones[].button in webapp.js) */
-#zone-button {
+/* Message + almost invisible link under the grid (see zones[].button in webapp.js) */
+#zone-egg {
   display: none;
   position: absolute;
   left: 50%;
-  top: 560px;
+  top: 540px;
   transform: translateX(-50%);
-  padding: 14px 32px;
-  background: #dc0600;
-  color: #fff;
-  font: bold 20px Arial, Helvetica, sans-serif;
-  text-decoration: none;
-  white-space: nowrap;
-  border-radius: 999px;
-  box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+  width: 600px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
 }
 
-#zone-button:hover {
-  background: #b80500;
+#zone-title {
+  margin: 0;
+  color: #dc0600;
+  font: bold 40px Arial, Helvetica, sans-serif;
+  text-align: center;
+}
+
+#zone-message {
+  margin: 0 0 40px;
+  color: #dc0600;
+  font: 20px Arial, Helvetica, sans-serif;
+  text-align: center;
+}
+
+/* Almost invisible: an easter egg (no hover effect, just a hyperlink) */
+#zone-button {
+  color: #fff;
+  font: 14px Arial, Helvetica, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0.04;
 }
 
 #map-container {
