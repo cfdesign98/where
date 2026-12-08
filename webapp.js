@@ -88,6 +88,13 @@ const zoneStep = 0.00001; // zone seeds are read at ~1 m resolution
 
 const gps = [61.235148, 21.481852]; // Onkalo
 
+// Sends a custom event to Umami (does nothing if the Umami script is not loaded)
+function track(name, data) {
+	if (window.umami && typeof window.umami.track === 'function') {
+		window.umami.track(name, data);
+	}
+}
+
 function setup() {
 	const canvas = createCanvas(w, h);
 	canvas.parent('canvas-container');
@@ -176,6 +183,7 @@ function updateZoneButton(button) {
 		box.id = 'zone-egg';
 		box.innerHTML = '<p id="zone-title"></p><p id="zone-message"></p><a id="zone-button" target="_blank" rel="noopener noreferrer"></a>';
 		document.getElementById('canvas-container').appendChild(box);
+		document.getElementById('zone-button').addEventListener('click', () => track('clicked-gift-link'));
 	}
 
 	document.getElementById('zone-title').textContent = button.title || '';
@@ -316,6 +324,15 @@ function initMap() {
 		const gps = [adjustedLatitude, adjustedLongitude];
 		loadCoordinates(gps);
 		weavingDraft.draw();
+
+		// Umami statistics: every map click, plus a dedicated event for the paper clip zone
+		const clickedZone = findZone(adjustedLatitude, adjustedLongitude);
+		track('map-click', {zone: clickedZone ? clickedZone.name : 'none', lat: adjustedLatitude, lon: adjustedLongitude});
+		if (clickedZone && clickedZone.bitmap) {
+			track('found-paperclip');
+		} else {
+			track('failed-attempt'); // any click that is not on the paper clip park
+		}
 	});
 }
 
