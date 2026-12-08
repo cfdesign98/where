@@ -20,6 +20,16 @@ body, html {
   position: relative;
 }
 
+/* Faint dimension lines around the grid (MM x DD), see updateDimensions() in webapp.js */
+#zone-dims {
+  opacity: 0;
+  transition: opacity 2s ease; /* fade in / fade out duration */
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
 /* Message + almost invisible link under the grid (see zones[].button in webapp.js) */
 #zone-egg {
   display: none;

@@ -156,6 +156,9 @@ function loadCoordinates(gps) {
 
 	// Show the zone's button under the grid (if it has one), hide it otherwise
 	updateZoneButton(zone && zone.button);
+
+	// Show the faint dimension lines only while the picture (paper clip) is displayed
+	updateDimensions(Boolean(zone && zone.bitmap));
 }
 
 // Shows a red message and an almost invisible link under the grid,
@@ -181,6 +184,89 @@ function updateZoneButton(button) {
 	link.textContent = button.label;
 	link.href = button.url;
 	box.style.display = 'flex';
+}
+
+// Fusion 360-style dimension lines around the drawdown, labelled MM (width) and DD (height).
+// Drawn as a nearly invisible SVG overlay, only shown while `show` is true.
+const dimsDelay = 6000;   // ms to wait after the click before the dimension lines fade in
+const dimsVisible = 4000; // ms the lines stay visible (after the fade in) before fading out again
+const dimsLoop = true;    // true = keep repeating: wait, fade in, fade out, wait, ...
+let dimsTimer = null;
+let dimsOn = false;
+
+function updateDimensions(show) {
+	let svg = document.getElementById('zone-dims');
+	if (!show) {
+		// Fade out (the fade itself is the CSS transition on #zone-dims)
+		clearTimeout(dimsTimer);
+		dimsOn = false;
+		if (svg) svg.style.opacity = 0;
+
+		return;
+	}
+
+	// Already waiting or already visible: don't restart the countdown
+	if (dimsOn) return;
+	dimsOn = true;
+
+	if (!svg) {
+		svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+		svg.id = 'zone-dims';
+		svg.setAttribute('width', w);
+		svg.setAttribute('height', h);
+		document.getElementById('canvas-container').appendChild(svg);
+	}
+
+	// Size of the drawdown as it is shown on screen (it may be rotated)
+	const d = weavingDraft.drawdown;
+	const gw = (d.rotated ? d.rows : d.cols) * d.cellSize;
+	const gh = (d.rotated ? d.cols : d.rows) * d.cellSize;
+	const x0 = d.xOffset;
+	const y0 = d.yOffset;
+	const x1 = x0 + gw;
+	const y1 = y0 + gh;
+
+	const off = 34;  // distance of the dimension line from the grid
+	const ext = 8;   // how far the extension lines go past the dimension line
+	const gap = 22;  // half-width of the gap left for the label
+	const ar = 6;    // arrowhead size
+	const yTop = y0 - off;
+	const xLeft = x0 - off;
+	const xMid = (x0 + x1) / 2;
+	const yMid = (y0 + y1) / 2;
+
+	const line = (xa, ya, xb, yb) => `<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}"/>`;
+	const tri = (pts) => `<polygon points="${pts}" stroke="none"/>`;
+
+	svg.innerHTML = `<g stroke="#fff" fill="#fff" stroke-width="1" opacity="0.1">
+		${line(x0, y0 - 4, x0, yTop - ext)}
+		${line(x1, y0 - 4, x1, yTop - ext)}
+		${line(x0, yTop, xMid - gap, yTop)}
+		${line(xMid + gap, yTop, x1, yTop)}
+		${tri(`${x0},${yTop} ${x0 + ar * 2},${yTop - ar / 2} ${x0 + ar * 2},${yTop + ar / 2}`)}
+		${tri(`${x1},${yTop} ${x1 - ar * 2},${yTop - ar / 2} ${x1 - ar * 2},${yTop + ar / 2}`)}
+		<text x="${xMid}" y="${yTop}" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="Arial, Helvetica, sans-serif" font-size="14">MM</text>
+		${line(x0 - 4, y0, xLeft - ext, y0)}
+		${line(x0 - 4, y1, xLeft - ext, y1)}
+		${line(xLeft, y0, xLeft, yMid - gap)}
+		${line(xLeft, yMid + gap, xLeft, y1)}
+		${tri(`${xLeft},${y0} ${xLeft - ar / 2},${y0 + ar * 2} ${xLeft + ar / 2},${y0 + ar * 2}`)}
+		${tri(`${xLeft},${y1} ${xLeft - ar / 2},${y1 - ar * 2} ${xLeft + ar / 2},${y1 - ar * 2}`)}
+		<text x="${xLeft}" y="${yMid}" text-anchor="middle" dominant-baseline="central" stroke="none" font-family="Arial, Helvetica, sans-serif" font-size="14" transform="rotate(-90 ${xLeft} ${yMid})">DD</text>
+	</g>`;
+
+	// Fade in after the delay
+	svg.style.opacity = 0;
+	const cycle = () => {
+		dimsTimer = setTimeout(() => {
+			svg.style.opacity = 1; // fade in
+			dimsTimer = setTimeout(() => {
+				svg.style.opacity = 0; // fade out again
+				if (dimsLoop) cycle();
+			}, dimsVisible);
+		}, dimsDelay);
+	};
+	cycle();
 }
 
 function latitude2Thread(l) {
